@@ -66,9 +66,17 @@ export function buildChoices(
   count: number = CHOICES_PER_ROUND,
   random: () => number = Math.random,
 ): string[] {
+  // A short custom list borrows level words as distractors, so the same word
+  // can be in the pool twice (or in two cases). Offer each word only once.
+  const taken = new Set([target.word.toLowerCase()]);
   const others = pool
     .map((e) => e.word)
-    .filter((w) => w.toLowerCase() !== target.word.toLowerCase());
+    .filter((w) => {
+      const key = w.toLowerCase();
+      if (taken.has(key)) return false;
+      taken.add(key);
+      return true;
+    });
   const ranked = shuffle(others, random)
     .map((w) => ({ w, s: lookalikeScore(target.word, w) }))
     .sort((a, b) => b.s - a.s)

@@ -91,4 +91,18 @@ describe("buildChoices", () => {
     const choices = buildChoices({ word: "I" }, pool);
     expect(choices.filter((c) => c.toLowerCase() === "i")).toHaveLength(1);
   });
+
+  it("offers each distractor once when a short custom list overlaps the borrowed level words", () => {
+    // App.tsx pads a custom list shorter than 4 words with the Level 1 words.
+    const custom = [{ word: "they" }, { word: "the" }, { word: "The" }];
+    const padded = [...custom, ...pool];
+    for (let run = 0; run < 50; run++) {
+      for (const target of custom) {
+        const choices = buildChoices(target, padded);
+        const lower = choices.map((c) => c.toLowerCase());
+        expect(choices).toHaveLength(CHOICES_PER_ROUND);
+        expect(new Set(lower).size, choices.join(",")).toBe(choices.length);
+      }
+    }
+  });
 });
