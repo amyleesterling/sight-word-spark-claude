@@ -108,7 +108,7 @@ export function CustomWordsScreen({ words, onSave, onBack, onPlay }: Props) {
                 void wordAudio.play(word);
               }}
               aria-label={`Hear ${word}`}
-              className="text-base"
+              className="text-base min-w-[44px] min-h-[44px]"
             >
               {spoken ? "🔊" : "🔈"}
             </button>
@@ -117,7 +117,7 @@ export function CustomWordsScreen({ words, onSave, onBack, onPlay }: Props) {
               type="button"
               onClick={() => removeWord(word)}
               aria-label={`Remove ${word}`}
-              className="rounded-full bg-white/10 w-8 h-8 text-sm hover:bg-white/20"
+              className="rounded-full bg-white/10 w-11 h-11 text-sm hover:bg-white/20"
             >
               ✕
             </button>
