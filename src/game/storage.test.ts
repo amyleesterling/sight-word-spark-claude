@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CURRENT_VERSION, freshSave, migrateSave } from "./storage";
+import { isValidWord } from "../../shared/tts";
+import { CURRENT_VERSION, freshSave, migrateSave, normalizeWordInput } from "./storage";
 
 const OPEN = 4;
 
@@ -72,5 +73,20 @@ describe("migrateSave", () => {
       customWords: ["cat", "", "  ", "Cat", " dog ", "dog", 7, null, "no way", "x1", "don't"],
     });
     expect(migrateSave(stored, OPEN).customWords).toEqual(["cat", "dog", "don't"]);
+  });
+});
+
+describe("normalizeWordInput", () => {
+  it("accepts a contraction typed on a phone, where the keyboard inserts a curly apostrophe", () => {
+    const typed = " don\u2019t ";
+    expect(isValidWord(typed.trim())).toBe(false);
+    expect(normalizeWordInput(typed)).toBe("don't");
+    expect(isValidWord(normalizeWordInput(typed))).toBe(true);
+  });
+
+  it("leaves ordinary words alone", () => {
+    expect(normalizeWordInput("  Sophie ")).toBe("Sophie");
+    expect(normalizeWordInput("re-do")).toBe("re-do");
+    expect(normalizeWordInput("   ")).toBe("");
   });
 });

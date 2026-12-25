@@ -45,13 +45,21 @@ export function freshSave(initialOpenLevels: number): SaveData {
  * Blank or repeated entries (a hand-edited save, an old backup code) would
  * otherwise become blank or duplicate cards in a trail.
  */
+/**
+ * Tidy a typed word: trim it, and turn the curly apostrophe a phone keyboard
+ * inserts ("don’t") into the plain one the word rules accept.
+ */
+export function normalizeWordInput(text: string): string {
+  return text.trim().replace(/[\u2018\u2019]/g, "'");
+}
+
 export function sanitizeCustomWords(list: unknown): string[] {
   if (!Array.isArray(list)) return [];
   const seen = new Set<string>();
   const words: string[] = [];
   for (const entry of list) {
     if (typeof entry !== "string") continue;
-    const word = entry.trim();
+    const word = normalizeWordInput(entry);
     if (!isValidWord(word)) continue;
     const key = word.toLowerCase();
     if (seen.has(key)) continue;

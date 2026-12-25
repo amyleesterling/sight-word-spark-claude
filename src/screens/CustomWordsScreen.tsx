@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { isValidWord } from "../../shared/tts";
 import { deviceVoiceSupported, getDeviceVoiceEnabled, getParentVoiceKey, setDeviceVoiceEnabled, wordAudio } from "../game/audio";
+import { normalizeWordInput } from "../game/storage";
 import { hasRecording, loadVoiceManifest } from "../game/voiceManifest";
 import { Shell, BackButton, BigButton } from "../components/ui";
 
@@ -37,7 +38,7 @@ export function CustomWordsScreen({ words, onSave, onBack, onPlay }: Props) {
   const unspoken = words.filter((w) => !hasRecording(recorded, w));
 
   const addWord = () => {
-    const word = draft.trim();
+    const word = normalizeWordInput(draft);
     if (!word) return;
     if (!isValidWord(word)) {
       setError("Words can use letters, an apostrophe, or a hyphen (up to 24 letters).");
