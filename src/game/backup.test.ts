@@ -73,4 +73,15 @@ describe("backup codes", () => {
       expect(result.save).toBeUndefined();
     }
   });
+
+  it("merges custom words without blanks, invalid entries or case-only repeats", () => {
+    const theirs = freshSave(OPEN);
+    theirs.customWords = ["Sophie", "", "moon", "two words", "MOON"];
+    const mine = freshSave(OPEN);
+    mine.customWords = ["sophie", "star"];
+
+    const result = importSave(exportSave(theirs), mine);
+    expect(result.ok).toBe(true);
+    expect(result.save?.customWords).toEqual(["sophie", "star", "moon"]);
+  });
 });

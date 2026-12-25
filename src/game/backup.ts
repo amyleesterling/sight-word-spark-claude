@@ -5,7 +5,7 @@
 // cleared, would otherwise lose every creature. A backup code is a compact,
 // pasteable representation of the save that can be carried anywhere.
 
-import { CURRENT_VERSION, type SaveData } from "./storage";
+import { CURRENT_VERSION, sanitizeCustomWords, type SaveData } from "./storage";
 
 const PREFIX = "SPARK1-";
 
@@ -103,13 +103,12 @@ export function importSave(code: string, current: SaveData): ImportResult {
     }
   }
 
-  const customWords = [...current.customWords];
-  if (Array.isArray(data.w)) {
-    for (const word of data.w) {
-      if (typeof word !== "string") continue;
-      if (!customWords.some((w) => w.toLowerCase() === word.toLowerCase())) customWords.push(word);
-    }
-  }
+  // This device's words first, then the code's; blanks, invalid entries and
+  // repeats (ignoring case) are dropped.
+  const customWords = sanitizeCustomWords([
+    ...current.customWords,
+    ...(Array.isArray(data.w) ? data.w : []),
+  ]);
 
   return {
     ok: true,

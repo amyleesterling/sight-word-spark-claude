@@ -65,4 +65,12 @@ describe("migrateSave", () => {
     const stored = JSON.stringify({ version: 2, unlockedLevel: 1 });
     expect(migrateSave(stored, OPEN).unlockedLevel).toBe(OPEN);
   });
+
+  it("drops blank, invalid and repeated custom words instead of keeping them as cards", () => {
+    const stored = JSON.stringify({
+      version: 2,
+      customWords: ["cat", "", "  ", "Cat", " dog ", "dog", 7, null, "no way", "x1", "don't"],
+    });
+    expect(migrateSave(stored, OPEN).customWords).toEqual(["cat", "dog", "don't"]);
+  });
 });

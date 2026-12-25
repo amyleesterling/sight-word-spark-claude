@@ -3,6 +3,8 @@
 // lives in one JSON blob under STORAGE_KEY with an explicit schema version,
 // so future changes migrate instead of wiping a child's collection.
 
+import { isValidWord } from "../../shared/tts";
+
 export const STORAGE_KEY = "sight-word-spark:save";
 export const CURRENT_VERSION = 2;
 
@@ -36,6 +38,27 @@ export function freshSave(initialOpenLevels: number): SaveData {
     practice: {},
     customWords: [],
   };
+}
+
+/**
+ * Keep only playable custom words: trimmed, valid, and unique ignoring case.
+ * Blank or repeated entries (a hand-edited save, an old backup code) would
+ * otherwise become blank or duplicate cards in a trail.
+ */
+export function sanitizeCustomWords(list: unknown): string[] {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set<string>();
+  const words: string[] = [];
+  for (const entry of list) {
+    if (typeof entry !== "string") continue;
+    const word = entry.trim();
+    if (!isValidWord(word)) continue;
+    const key = word.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    words.push(word);
+  }
+  return words;
 }
 
 /**
@@ -108,9 +131,7 @@ export function migrateSave(raw: string | null, initialOpenLevels: number): Save
           ? 0
           : 0,
     practice,
-    customWords: Array.isArray(data.customWords)
-      ? data.customWords.filter((w): w is string => typeof w === "string")
-      : [],
+    customWords: sanitizeCustomWords(data.customWords),
   };
 }
 
