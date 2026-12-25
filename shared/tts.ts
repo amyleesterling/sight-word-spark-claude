@@ -35,7 +35,10 @@ export function isKnownWord(word: string): boolean {
  * so homographs like "read" and "live" are said the way the game scores them.
  */
 export function spokenFormOf(word: string): string {
-  return PRONUNCIATIONS[word.toLowerCase()] ?? word;
+  // Own entries only: a custom word such as "constructor" must not pick up
+  // an inherited Object property in place of a respelling.
+  const key = word.toLowerCase();
+  return Object.prototype.hasOwnProperty.call(PRONUNCIATIONS, key) ? PRONUNCIATIONS[key] : word;
 }
 
 /** Stable cache key for a word's audio. */
