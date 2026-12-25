@@ -231,6 +231,10 @@ export class WordAudio {
       throw new VoiceError("network");
     }
     if (!res.ok) throw new VoiceError("network", `baked ${res.status}`);
+    // A host with a single-page fallback answers a missing file with its HTML
+    // page and a 200. That is not a recording, and must not be cached as one.
+    const type = res.headers.get("Content-Type") ?? "";
+    if (type.includes("text/html")) throw new VoiceError("network", "baked not audio");
     return res.blob();
   }
 
